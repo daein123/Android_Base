@@ -19,6 +19,8 @@ export default function AddSelf() {
     // 0: 북마크, 1: 전체, 2: 하체, 3: 가슴, 4: 등....
     const [showExerciseType, setShowExerciseType] = useState(1);
 
+    const tabs = ['북마크', '전체', '하체', '가슴', '등', '어깨', '복근', '유산소']; // 인덱스 = showExerciseType
+
     const [exList, setExList] = useState([]);
 
     const [workout, setWorkout] = useState([]); // record로 보낼 운동들 (일단은 name으로 보내기)
@@ -47,9 +49,8 @@ export default function AddSelf() {
             const res = await fetch('http://192.168.0.2:8080/api/exercise');
             const data = await res.json();
             console.log(data);
-
             setExList(data.map((e) => {
-                return { ...e, checked: false, image: exerciseImages[e.name]}
+                return { ...e, checked: false, image: exerciseImages[e.name] }
             }));
         }
         loadExercise();
@@ -107,6 +108,19 @@ export default function AddSelf() {
         const data = await res.json();
         return data;
     }
+
+    function updateBookMark(name) {
+        const list = exList.map((e) => (
+            e.name === name ? { ...e, bookmark: !e.bookmark } : e
+        ));
+        setExList(list);
+    }
+
+    const visibleList = exList.filter((e) => {
+        if(showExerciseType === 0) return e.bookmark;
+        if(showExerciseType === 1) return true;
+        return e.category === tabs[showExerciseType];
+    });
     return (
         <View style={styles.container}>
             <View style={styles.searchBar}>
@@ -122,21 +136,18 @@ export default function AddSelf() {
                 horizontal={true}
                 showsHorizontalScrollIndicator={false}
             >
-                <View style={styles.tabContainer_item}><FontAwesome name="bookmark" size={19} color="#329EFF" /></View>
-                <View style={styles.tabContainer_item}><Text>전체</Text></View>
-                <View style={styles.tabContainer_item}><Text>하체</Text></View>
-                <View style={styles.tabContainer_item}><Text>가슴</Text></View>
-                <View style={styles.tabContainer_item}><Text>등</Text></View>
-                <View style={styles.tabContainer_item}><Text>어깨</Text></View>
-                <View style={styles.tabContainer_item}><Text>복근</Text></View>
-                <View style={styles.tabContainer_item}><Text>유산소</Text></View>
+                {tabs.map((t, index) => (
+                    t === '북마크'
+                        ? <Pressable style={[styles.tabContainer_item, {backgroundColor : (showExerciseType === index ? "#2A333C" : "#ffffff")}]}><FontAwesome name="bookmark" size={19} color="#329EFF" onPress={() => setShowExerciseType(index)}/></Pressable>
+                        : <Pressable style={[styles.tabContainer_item, {backgroundColor : (showExerciseType === index ? "#2A333C" : "#ffffff")}]}  onPress={() => setShowExerciseType(index)}><Text style={{color : (showExerciseType === index ? "#ffffff" : "#2A333C")}}>{t}</Text></Pressable>
+                ))}
             </ScrollView>
             <View style={styles.sortContainer}>
                 <Text>빈도순</Text>
                 <AntDesign name="caret-down" size={20} color="black" />
             </View>
             <ScrollView contentContainerStyle={styles.exerciseContainer} showsVerticalScrollIndicator={false}>
-                {exList.map((item) => (
+                {visibleList.map((item) => (
                     <View key={item.name} style={styles.exerciseItem}>
                         <View style={styles.exerciseItem_left}>
                             <Pressable onPress={() => updateChecked(item.name)}>
@@ -147,7 +158,7 @@ export default function AddSelf() {
                         </View>
                         <View style={styles.exerciseItem_right}>
                             <Text style={{ marginHorizontal: 5, fontSize: 16 }}>0</Text>
-                            <FontAwesome name="bookmark" size={22} color="#329EFF" style={{ marginHorizontal: 5 }} />
+                            <FontAwesome name="bookmark" size={22} color={item.bookmark ? '#329EFF' : '#ccc'} onPress={() => updateBookMark(item.name)} style={{ marginHorizontal: 5 }} />
                             <AntDesign name="info-circle" size={24} color="#516273" style={{ marginHorizontal: 5 }} />
                         </View>
                     </View>
@@ -198,8 +209,9 @@ const styles = StyleSheet.create({
         color: '#858d96'
     },
     tabScroll: {
-        height: 40,
+        height: 30,
         flexGrow: 0,
+        flexShrink: 0,
     },
     tabContainer: {
         flexDirection: 'row',
