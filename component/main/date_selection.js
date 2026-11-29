@@ -1,30 +1,52 @@
 import { StyleSheet, Text, View } from 'react-native';
-import { useState } from 'react';
+import { useState, useCallback } from 'react';
+import { useFocusEffect } from '@react-navigation/native';
 
+const days = ['일', '월', '화', '수', '목', '금', '토'];
+
+function formatDate(dateObj) {
+    const y = dateObj.getFullYear();
+    const m = String(dateObj.getMonth() + 1).padStart(2, '0');
+    const d = String(dateObj.getDate()).padStart(2, '0');
+    return `${y}-${m}-${d}`;
+}
+
+function getWeekDates(baseDate) {
+    const sunday = baseDate.getDate() - baseDate.getDay();
+    return Array.from({ length: 7 }, (_, i) => 
+        new Date(baseDate.getFullYear(), baseDate.getMonth(), sunday + i)
+    );
+}
+
+async function fetchLogs(start, end) {
+    const param = new URLSearchParams({start, end});
+    const res = await fetch(`http://192.168.0.2:8080/api/log/1/workouts?${param}`, {
+        method: 'get'
+    });
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    return res.json();
+}
 export default function DateSelection() {
-    const [weekAnchor, setWeekAnchor] = useState(new Date("2026-08-24"));
-    const weekDates = getWeekDates(weekAnchor);
-    const days = ['일', '월', '화', '수', '목', '금', '토'];
+    const [logs, setLogs] = useState([]);
 
+    const weekDates = getWeekDates(new Date());
+    const start = formatDate(weekDates[0]);
+    const end = formatDate(weekDates[6]);
 
-    // 일주일 일자 계산
-    function getWeekDates(dateObj) {
-        const toDay = dateObj.getDay();
-        const startDate = dateObj.getDate() - toDay;
+    useFocusEffect(
+        useCallback(() => {
+            let ignore = false;
+            fetchLogs(start, end)
+                .then((date) => {if(!ignore) setLogs(date);})
+                .catch((e) => console.log('일지 조회 실패', e));
+            return () => { ignore = true };
+        }, [start, end])
+    );
 
-        const year = dateObj.getFullYear();
-        const month = dateObj.getMonth();
-        const date = startDate;
-        const result = [];
-        for (var i = 0; i < 7; i++) {
-            const retObj = new Date(year, month, date + i);
-            result.push(retObj);
-        }
-        return result;
-    }
+    const logDates = new Set(logs.map((l) => l.logDate));
+
     return (
         <View>
-
             {/* 일월화수~토 */}
             <View style={styles.itemRow}>
                 {weekDates.map((dateObj, index) => (
@@ -42,6 +64,7 @@ export default function DateSelection() {
                         <View style={styles.circledItem}>
                             <Text style={[styles.dateText, styles.whiteText]}>{dateObj.getDate()}</Text>
                         </View>
+                        {logDates.has(formatDate(dateObj)) && <View style={styles.recordCircle}></View>}
                     </View>
                 ))}
             </View>
@@ -76,5 +99,12 @@ const styles = StyleSheet.create({
     },
     whiteText: {
         color: 'white'
+    },
+    recordCircle: {
+        width: 8,
+        height: 8,
+        borderRadius: 4,
+        marginTop: 1,
+        backgroundColor: '#329EFF'
     }
 });
