@@ -256,7 +256,7 @@ export default function Record() {
                         </View>
                     </View>
                     {/* TODO: toPayload(log)를 PUT /api/saveLog로 전송 */}
-                    <Pressable style={styles.bottomContainer_right} onPress={() => navigation.navigate("Main")}>
+                    <Pressable style={styles.bottomContainer_right} onPress={() => {JSON.stringify(toPayload(log)); navigation.navigate("Main")}}>
                         <Text style={{ fontSize: 19, fontWeight: '600', color: '#ffffff' }}>운동 완료</Text>
                     </Pressable>
                 </View>
