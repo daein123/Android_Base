@@ -3,6 +3,25 @@ import { StyleSheet, Text, View, ScrollView, Pressable } from 'react-native';
 import AntDesign from '@expo/vector-icons/AntDesign';
 
 export default function History() {
+    const historyObj = [];
+    window.getHistory = getHistory;
+    async function getHistory() {
+        const userId = 1;
+        const res = await fetch(`http://192.168.0.2:8080/api/getHistories/${userId}`,{
+            method: 'get'
+        });
+        const data = await res.json();
+        
+        data.sort((a, b) => {
+            return a.date - b.date;
+        });
+        console.log(data);
+        // setHistroyObj(data);
+    }
+    // function setHistroyObj(obj) {
+    //     let history = obj.filter((log) => log.record.length > 0);
+    //     console.log(history);
+    // }
     const htyObj = [
         {
             month: 9,
