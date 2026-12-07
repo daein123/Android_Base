@@ -1,27 +1,30 @@
 import { StyleSheet, Text, View, ScrollView, Pressable } from 'react-native';
 
 import AntDesign from '@expo/vector-icons/AntDesign';
+import { useEffect, useState } from 'react';
 
 export default function History() {
-    const historyObj = [];
-    window.getHistory = getHistory;
-    async function getHistory() {
-        const userId = 1;
-        const res = await fetch(`http://192.168.0.2:8080/api/getHistories/${userId}`,{
-            method: 'get'
-        });
-        const data = await res.json();
-        
-        data.sort((a, b) => {
-            return a.date - b.date;
-        });
-        console.log(data);
-        // setHistroyObj(data);
-    }
-    // function setHistroyObj(obj) {
-    //     let history = obj.filter((log) => log.record.length > 0);
-    //     console.log(history);
-    // }
+    const [exercises, setExercises] = new useState([]);
+    const [histories, setHistories] = new useState([]);
+    useEffect(() => {
+        let ignore = false;
+        async function load() {
+            const userId = 1;
+            const [histroyRes, exerciseRes] = await Promise.all([
+                fetch(`http://192.168.0.2:8080/api/getHistories/${userId}`),
+                fetch('http://192.168.0.2:8080/api/exercise')
+            ]);
+            if (!histroyRes.ok || !exerciseRes.ok) throw new Error("조회 실패");
+            const historyData = await histroyRes.json();
+            const exerciseData = await exerciseRes.json();
+            if (!ignore) {
+                setHistories(historyData);
+                setExercises(exerciseData);
+            }
+        }
+        load().catch((e) => console.log('history 조회 실패', e));
+        return () => { ignore = true; };
+    });
     const htyObj = [
         {
             month: 9,
@@ -70,12 +73,16 @@ export default function History() {
         <View style={styles.container}>
             <Text style={styles.container_title}>이전 운동 기록을 선택해주세요.</Text>
             <ScrollView contentContainerStyle={styles.scrollContainer} showsVerticalScrollIndicator={false}>
-                {htyObj.map((item, index) => {
-                    const dateText = item.month + "월 "
-                        + item.date + "일 "
-                        + "(" + item.day + ") "
-                        + item.frequency + "회차";
-                    const typeText = item.type.map((type) => { return type + "  ·  "; });
+                {histories.map((item, index) => {
+                    console.log(item);
+                    const month = (Number) (item.date.substr(5, 2));
+                    const date = (Number) (item.date.substr(8, 2));
+
+                    const dateText = month + "월 "
+                        + date + "일 "
+                        + "(" + date + ") "
+                        + 1 + "회차";
+                    const typeText = (item.record).map((recordObj) => { return recordObj.exerciseId + "  ·  "; });
                     return (
                         <View key={index} style={styles.htyContainer}>
                             <View style={styles.htyContainer_left}>
