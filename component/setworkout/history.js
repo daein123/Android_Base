@@ -24,7 +24,7 @@ export default function History() {
         }
         load().catch((e) => console.log('history 조회 실패', e));
         return () => { ignore = true; };
-    });
+    },[]);
     const htyObj = [
         {
             month: 9,
@@ -68,21 +68,28 @@ export default function History() {
             frequency: 2,
             type: [3, 5]
         }
-    ]
+    ];
+    const dayArr = ["월", "화", "수", "목", "금", "토", "일"];
     return (
         <View style={styles.container}>
             <Text style={styles.container_title}>이전 운동 기록을 선택해주세요.</Text>
             <ScrollView contentContainerStyle={styles.scrollContainer} showsVerticalScrollIndicator={false}>
                 {histories.map((item, index) => {
-                    console.log(item);
-                    const month = (Number) (item.date.substr(5, 2));
-                    const date = (Number) (item.date.substr(8, 2));
+                    const dateObj = new Date(item.date);
+                    const month = dateObj.getMonth() + 1;
+                    const date = dateObj.getDate();
+                    const day = dayArr[dateObj.getDay() - 1];
 
                     const dateText = month + "월 "
                         + date + "일 "
-                        + "(" + date + ") "
+                        + "(" + day + ") "
                         + 1 + "회차";
-                    const typeText = (item.record).map((recordObj) => { return recordObj.exerciseId + "  ·  "; });
+                    const categoryArr = [];
+                    for(const record of item.record) {
+                        const category = exercises[record.exerciseId - 1].category;
+                        if(categoryArr.indexOf(category) == -1) categoryArr.push(category); 
+                    }
+                    const typeText = categoryArr.map((category, index) => { return index != categoryArr.length - 1 ? category + "  ·  " : category});
                     return (
                         <View key={index} style={styles.htyContainer}>
                             <View style={styles.htyContainer_left}>
