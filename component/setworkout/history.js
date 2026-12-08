@@ -4,18 +4,18 @@ import AntDesign from '@expo/vector-icons/AntDesign';
 import { useEffect, useState } from 'react';
 
 export default function History() {
-    const [exercises, setExercises] = new useState([]);
-    const [histories, setHistories] = new useState([]);
+    const [exercises, setExercises] = useState([]);
+    const [histories, setHistories] = useState([]);
     useEffect(() => {
         let ignore = false;
         async function load() {
             const userId = 1;
-            const [histroyRes, exerciseRes] = await Promise.all([
+            const [historyRes, exerciseRes] = await Promise.all([
                 fetch(`http://192.168.0.2:8080/api/getHistories/${userId}`),
                 fetch('http://192.168.0.2:8080/api/exercise')
             ]);
-            if (!histroyRes.ok || !exerciseRes.ok) throw new Error("조회 실패");
-            const historyData = await histroyRes.json();
+            if (!historyRes.ok || !exerciseRes.ok) throw new Error("조회 실패");
+            const historyData = await historyRes.json();
             const exerciseData = await exerciseRes.json();
             if (!ignore) {
                 setHistories(historyData);
@@ -25,51 +25,7 @@ export default function History() {
         load().catch((e) => console.log('history 조회 실패', e));
         return () => { ignore = true; };
     },[]);
-    const htyObj = [
-        {
-            month: 9,
-            date: 1,
-            day: '화',
-            frequency: 1,
-            type: [0, 1, 2]
-        },
-        {
-            month: 9,
-            date: 2,
-            day: '수',
-            frequency: 2,
-            type: [3, 4]
-        },
-        {
-            month: 9,
-            date: 3,
-            day: '목',
-            frequency: 1,
-            type: [5]
-        },
-        {
-            month: 9,
-            date: 4,
-            day: '금',
-            frequency: 3,
-            type: [2, 4, 6]
-        },
-        {
-            month: 9,
-            date: 5,
-            day: '토',
-            frequency: 1,
-            type: [7]
-        },
-        {
-            month: 9,
-            date: 6,
-            day: '일',
-            frequency: 2,
-            type: [3, 5]
-        }
-    ];
-    const dayArr = ["월", "화", "수", "목", "금", "토", "일"];
+    const dayArr = ["일", "월", "화", "수", "목", "금", "토"];
     return (
         <View style={styles.container}>
             <Text style={styles.container_title}>이전 운동 기록을 선택해주세요.</Text>
@@ -78,7 +34,7 @@ export default function History() {
                     const dateObj = new Date(item.date);
                     const month = dateObj.getMonth() + 1;
                     const date = dateObj.getDate();
-                    const day = dayArr[dateObj.getDay() - 1];
+                    const day = dayArr[dateObj.getDay()];
 
                     const dateText = month + "월 "
                         + date + "일 "
@@ -86,10 +42,10 @@ export default function History() {
                         + 1 + "회차";
                     const categoryArr = [];
                     for(const record of item.record) {
-                        const category = exercises[record.exerciseId - 1].category;
+                        const category = exercises.filter((ex) => ex.id == record.exerciseId)[0].category;
                         if(categoryArr.indexOf(category) == -1) categoryArr.push(category); 
                     }
-                    const typeText = categoryArr.map((category, index) => { return index != categoryArr.length - 1 ? category + "  ·  " : category});
+                    const typeText = categoryArr.join("  ·  ");
                     return (
                         <View key={index} style={styles.htyContainer}>
                             <View style={styles.htyContainer_left}>
