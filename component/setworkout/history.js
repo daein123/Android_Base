@@ -1,4 +1,5 @@
 import { StyleSheet, Text, View, ScrollView, Pressable } from 'react-native';
+import Checkbox from 'expo-checkbox';
 
 import AntDesign from '@expo/vector-icons/AntDesign';
 import { useEffect, useState } from 'react';
@@ -6,6 +7,7 @@ import { useEffect, useState } from 'react';
 export default function History() {
     const [exercises, setExercises] = useState([]);
     const [histories, setHistories] = useState([]);
+    const [openHistory, setOpenHistory] = useState({});
     useEffect(() => {
         let ignore = false;
         async function load() {
@@ -20,6 +22,11 @@ export default function History() {
             if (!ignore) {
                 setHistories(historyData);
                 setExercises(exerciseData);
+                const openHistoryInit = {};
+                for (const h of historyData) {
+                    openHistoryInit[h.id] = true;
+                }
+                setOpenHistory(openHistoryInit);
             }
         }
         load().catch((e) => console.log('history 조회 실패', e));
@@ -47,20 +54,31 @@ export default function History() {
                     }
                     const typeText = categoryArr.join("  ·  ");
                     return (
-                        <View key={index} style={styles.htyContainer}>
-                            <View style={styles.htyContainer_left}>
-                                <Text style={{ fontSize: 17, fontWeight: '500', paddingBottom: 5 }}>{dateText}</Text>
-                                <Text style={{ fontSize: 17, fontWeight: '250' }}>{typeText}</Text>
-                            </View>
-                            <View style={styles.htyContainer_right}>
-                                <AntDesign name="down" size={20} color="black" />
-                            </View>
+                        <View key={index} style={styles.htyPressContainer}>
+                            <Pressable style={styles.htyContainer} onPress={() => toggleHistory(item.id)}>
+                                <View style={styles.htyContainer_left}>
+                                    <Text style={{ fontSize: 15, fontWeight: '500', paddingBottom: 5 }}>{dateText}</Text>
+                                    <Text style={{ fontSize: 13, fontWeight: '300' }}>{typeText}</Text>
+                                </View>
+                                <View style={styles.htyContainer_right}>
+                                    <AntDesign name={openHistory[item.id] ? "up" : "down"} size={20} color="black" />
+                                </View>
+                            </Pressable>
+                            {openHistory[item.id] && (
+                                <View>
+                                    <View style={styles.horizonLine}></View>
+                                    <Checkbox color='#329EFF' />
+                                </View>
+                            )}
                         </View>
                     )
                 })}
             </ScrollView>
         </View>
     );
+    function toggleHistory(historyId) {
+        setOpenHistory((prev) => ({...prev, [historyId] : !prev[historyId]}));
+    }
 }
 
 const styles = StyleSheet.create({
@@ -77,14 +95,16 @@ const styles = StyleSheet.create({
         fontSize: 17,
         fontWeight: '600'
     },
+    htyPressContainer: {
+        marginHorizontal: 20,
+        backgroundColor: '#F3F4F6',
+        marginBottom: 10,
+        borderRadius: 10
+    },
     htyContainer: {
         flexDirection: 'row',
         justifyContent: 'space-between',
-        marginHorizontal: 20,
         height: 90,
-        backgroundColor: '#F3F4F6',
-        borderRadius: 15,
-        marginBottom: 10,
         alignItems: 'center'
     },
     htyContainer_left: {
@@ -93,4 +113,10 @@ const styles = StyleSheet.create({
     htyContainer_right: {
         paddingHorizontal: 20,
     },
+    horizonLine: {
+        flex: 1,
+        borderWidth: 1,
+        borderTopColor: '#ffffff',
+        borderColor: '#c6c6c6c4'
+    }
 });
