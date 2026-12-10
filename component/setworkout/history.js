@@ -31,7 +31,7 @@ export default function History() {
         }
         load().catch((e) => console.log('history 조회 실패', e));
         return () => { ignore = true; };
-    },[]);
+    }, []);
     const dayArr = ["일", "월", "화", "수", "목", "금", "토"];
     return (
         <View style={styles.container}>
@@ -48,11 +48,12 @@ export default function History() {
                         + "(" + day + ") "
                         + 1 + "회차";
                     const categoryArr = [];
-                    for(const record of item.record) {
+                    for (const record of item.record) {
                         const category = exercises.filter((ex) => ex.id == record.exerciseId)[0].category;
-                        if(categoryArr.indexOf(category) == -1) categoryArr.push(category); 
+                        if (categoryArr.indexOf(category) == -1) categoryArr.push(category);
                     }
                     const typeText = categoryArr.join("  ·  ");
+                    console.log(item);
                     return (
                         <View key={index} style={styles.htyPressContainer}>
                             <Pressable style={styles.htyContainer} onPress={() => toggleHistory(item.id)}>
@@ -65,9 +66,32 @@ export default function History() {
                                 </View>
                             </Pressable>
                             {openHistory[item.id] && (
-                                <View>
+                                <View style={styles.subContainer}>
                                     <View style={styles.horizonLine}></View>
-                                    <Checkbox color='#329EFF' />
+                                    {(item.record).map((recordItem, recordIdx) => {
+                                        const exerciseObj = exercises.filter((ex) => ex.id === recordItem.exerciseId)[0];
+                                        console.log(recordItem);
+                                        return (
+                                            <View style={styles.subContent}>
+                                                <View style={styles.subHtyLeft}>
+                                                    <Checkbox color='#c6c6c6c4' style={{ width: 20, height: 20 }} />
+                                                </View>
+                                                <View style={styles.subHtyRight}>
+                                                    <View style={styles.subHtyRight_title}>
+                                                        <Text>{exerciseObj.category}</Text>
+                                                        <Text>|</Text>
+                                                        <Text>{exerciseObj.name}</Text>
+                                                    </View>
+                                                    <View style={styles.subHtyRight_content}>
+                                                        {(recordItem.set).map((s) => {
+                                                            return (<Text style={styles.subHtyRight_content_text}>{s.sortOrder}세트 {s.weight}kg {s.rep}회</Text>);
+                                                        })
+                                                        }
+                                                    </View>
+                                                </View>
+                                            </View>
+                                        );
+                                    })}
                                 </View>
                             )}
                         </View>
@@ -77,7 +101,7 @@ export default function History() {
         </View>
     );
     function toggleHistory(historyId) {
-        setOpenHistory((prev) => ({...prev, [historyId] : !prev[historyId]}));
+        setOpenHistory((prev) => ({ ...prev, [historyId]: !prev[historyId] }));
     }
 }
 
@@ -104,7 +128,7 @@ const styles = StyleSheet.create({
     htyContainer: {
         flexDirection: 'row',
         justifyContent: 'space-between',
-        height: 90,
+        height: 70,
         alignItems: 'center'
     },
     htyContainer_left: {
@@ -113,10 +137,33 @@ const styles = StyleSheet.create({
     htyContainer_right: {
         paddingHorizontal: 20,
     },
+    subContainer: {
+        marginHorizontal: 20
+    },
     horizonLine: {
         flex: 1,
         borderWidth: 1,
         borderTopColor: '#ffffff',
-        borderColor: '#c6c6c6c4'
+        borderColor: '#c6c6c6c4',
+        marginBottom: 10,
+    },
+    subContent: {
+        flexDirection: 'row',
+        gap: 10,
+        marginVertical: 5
+    },
+    subHtyRight: {
+        flexDirection: 'column'
+    },
+    subHtyRight_title: {
+        flexDirection: 'row',
+        gap: 5,
+        marginBottom: 5
+    },
+    subHtyRight_content: {
+        gap: 2
+    },
+    subHtyRight_content_text: {
+        color: '#969EA9'
     }
 });
