@@ -8,6 +8,13 @@ export default function History() {
     const [exercises, setExercises] = useState([]);
     const [histories, setHistories] = useState([]);
     const [openHistory, setOpenHistory] = useState({});
+    const [checkedHistory, setCheckedHistory] = useState({});
+    const [result, setResult] = useState({
+        date: new Date(),
+        id : 1,
+        memo : "",
+        record : []
+    });
     useEffect(() => {
         let ignore = false;
         async function load() {
@@ -28,6 +35,7 @@ export default function History() {
                 }
                 setOpenHistory(openHistoryInit);
             }
+            window.historyObj = historyData;
         }
         load().catch((e) => console.log('history 조회 실패', e));
         return () => { ignore = true; };
@@ -53,7 +61,7 @@ export default function History() {
                         if (categoryArr.indexOf(category) == -1) categoryArr.push(category);
                     }
                     const typeText = categoryArr.join("  ·  ");
-                    console.log(item);
+                    // console.log(item);
                     return (
                         <View key={index} style={styles.htyPressContainer}>
                             <Pressable style={styles.htyContainer} onPress={() => toggleHistory(item.id)}>
@@ -65,17 +73,28 @@ export default function History() {
                                     <AntDesign name={openHistory[item.id] ? "up" : "down"} size={20} color="black" />
                                 </View>
                             </Pressable>
+                            <View style={styles.subContainer}>
+                                <View style={styles.horizonLine}></View>
+                                <View style={styles.subContent}>
+                                    <Pressable style={styles.subHtyLeft} onPress={(e) => toggleCheckAll(e.target.checked, item)}>
+                                        <Checkbox color='#c6c6c6c4' style={{ width: 20, height: 20 }} value={false} />
+                                    </Pressable>
+                                    <View style={styles.subHtyRight}>
+                                        <Text>전체 체크</Text>
+                                    </View>
+                                </View>
+                            </View>
                             {openHistory[item.id] && (
                                 <View style={styles.subContainer}>
                                     <View style={styles.horizonLine}></View>
                                     {(item.record).map((recordItem, recordIdx) => {
                                         const exerciseObj = exercises.filter((ex) => ex.id === recordItem.exerciseId)[0];
-                                        console.log(recordItem);
+                                        // console.log(recordItem);
                                         return (
                                             <View style={styles.subContent}>
-                                                <View style={styles.subHtyLeft}>
-                                                    <Checkbox color='#c6c6c6c4' style={{ width: 20, height: 20 }} />
-                                                </View>
+                                                <Pressable style={styles.subHtyLeft} onPress={(e) => toggleCheckAll(e.target.checked, item)}>
+                                                    <Checkbox color='#c6c6c6c4' style={{ width: 20, height: 20 }} value={true} />
+                                                </Pressable>
                                                 <View style={styles.subHtyRight}>
                                                     <View style={styles.subHtyRight_title}>
                                                         <Text>{exerciseObj.category}</Text>
@@ -102,6 +121,22 @@ export default function History() {
     );
     function toggleHistory(historyId) {
         setOpenHistory((prev) => ({ ...prev, [historyId]: !prev[historyId] }));
+    }
+    function toggleCheckAll(state, logObj) {
+        console.log(state, logObj);
+        let recordIdxArr = (logObj.record).map((r, idx) => idx);
+        console.log(recordIdxArr);
+        if (state === true) {
+            setCheckedHistory({...checkedHistory, [logObj.id] : recordIdxArr});
+            requestAnimationFrame(() => {
+                console.log(checkedHistory)
+            }, 100);
+        } else {
+            const retObj = checkedHistory.filter((h) => h != logObj.id);
+            console.log(retObj);
+            // setCheckedHistory()
+        }
+
     }
 }
 
@@ -145,7 +180,8 @@ const styles = StyleSheet.create({
         borderWidth: 1,
         borderTopColor: '#ffffff',
         borderColor: '#c6c6c6c4',
-        marginBottom: 10,
+        marginBottom: 5,
+        marginTop: 5,
     },
     subContent: {
         flexDirection: 'row',
