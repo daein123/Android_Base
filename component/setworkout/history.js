@@ -11,9 +11,9 @@ export default function History() {
     const [checkedHistory, setCheckedHistory] = useState({});
     const [result, setResult] = useState({
         date: new Date(),
-        id : 1,
-        memo : "",
-        record : []
+        id: 1,
+        memo: "",
+        record: []
     });
     useEffect(() => {
         let ignore = false;
@@ -76,8 +76,8 @@ export default function History() {
                             <View style={styles.subContainer}>
                                 <View style={styles.horizonLine}></View>
                                 <View style={styles.subContent}>
-                                    <Pressable style={styles.subHtyLeft} onPress={(e) => toggleCheckAll(e.target.checked, item)}>
-                                        <Checkbox color='#c6c6c6c4' style={{ width: 20, height: 20 }} value={false} />
+                                    <Pressable style={styles.subHtyLeft} onPress={(e) => { toggleCheckAll(e.target.checked, item); }}>
+                                        <Checkbox color='#c6c6c6c4' style={{ width: 20, height: 20 }} value={checkedHistory[item.id]?.length === item.record.length ? true : false} />
                                     </Pressable>
                                     <View style={styles.subHtyRight}>
                                         <Text>전체 체크</Text>
@@ -91,9 +91,9 @@ export default function History() {
                                         const exerciseObj = exercises.filter((ex) => ex.id === recordItem.exerciseId)[0];
                                         // console.log(recordItem);
                                         return (
-                                            <View style={styles.subContent}>
-                                                <Pressable style={styles.subHtyLeft} onPress={(e) => toggleCheckAll(e.target.checked, item)}>
-                                                    <Checkbox color='#c6c6c6c4' style={{ width: 20, height: 20 }} value={true} />
+                                            <View key={recordIdx} style={styles.subContent}>
+                                                <Pressable style={styles.subHtyLeft} onPress={(e) => toggleCheck(e.target.checked, item, recordIdx)}>
+                                                    <Checkbox color='#c6c6c6c4' style={{ width: 20, height: 20 }} value={checkedHistory[item.id] && checkedHistory[item.id][recordIdx] != null ? true : false} />
                                                 </Pressable>
                                                 <View style={styles.subHtyRight}>
                                                     <View style={styles.subHtyRight_title}>
@@ -123,20 +123,25 @@ export default function History() {
         setOpenHistory((prev) => ({ ...prev, [historyId]: !prev[historyId] }));
     }
     function toggleCheckAll(state, logObj) {
-        console.log(state, logObj);
-        let recordIdxArr = (logObj.record).map((r, idx) => idx);
-        console.log(recordIdxArr);
+        console.log(logObj);
+        const recordIdxArr = (logObj.record).map((r, idx) => idx);
         if (state === true) {
-            setCheckedHistory({...checkedHistory, [logObj.id] : recordIdxArr});
-            requestAnimationFrame(() => {
-                console.log(checkedHistory)
-            }, 100);
+            setCheckedHistory({ ...checkedHistory, [logObj.id]: recordIdxArr });
         } else {
-            const retObj = checkedHistory.filter((h) => h != logObj.id);
-            console.log(retObj);
-            // setCheckedHistory()
+            setCheckedHistory((prev) => {
+                const { [logObj.id]: removed, ...rest } = prev;
+                return rest;
+            });
         }
-
+    }
+    function toggleCheck(state, logObj, recordIdx) {
+        setCheckedHistory((prev) => {
+            const checkedArr = prev[logObj.id] || [];
+            const nextArr = state
+                ? [...checkedArr, recordIdx]
+                : checkedArr.filter((idx) => idx !== recordIdx);
+            return { ...prev, [logObj.id]: nextArr };
+        });
     }
 }
 
