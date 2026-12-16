@@ -15,6 +15,7 @@ export default function History() {
         memo: "",
         record: []
     });
+    window.checkedHistory = checkedHistory;
     useEffect(() => {
         let ignore = false;
         async function load() {
@@ -93,7 +94,7 @@ export default function History() {
                                         return (
                                             <View key={recordIdx} style={styles.subContent}>
                                                 <Pressable style={styles.subHtyLeft} onPress={(e) => toggleCheck(e.target.checked, item, recordIdx)}>
-                                                    <Checkbox color='#c6c6c6c4' style={{ width: 20, height: 20 }} value={checkedHistory[item.id] && checkedHistory[item.id][recordIdx] != null ? true : false} />
+                                                    <Checkbox color='#c6c6c6c4' style={{ width: 20, height: 20 }} value={checkedHistory[item.id] && checkedHistory[item.id].indexOf(recordIdx) != -1 ? true : false} />
                                                 </Pressable>
                                                 <View style={styles.subHtyRight}>
                                                     <View style={styles.subHtyRight_title}>
@@ -117,6 +118,9 @@ export default function History() {
                     )
                 })}
             </ScrollView>
+            <View>
+                <Text>운동을 선택해주세요</Text>
+            </View>
         </View>
     );
     function toggleHistory(historyId) {
@@ -128,10 +132,11 @@ export default function History() {
         if (state === true) {
             setCheckedHistory({ ...checkedHistory, [logObj.id]: recordIdxArr });
         } else {
-            setCheckedHistory((prev) => {
-                const { [logObj.id]: removed, ...rest } = prev;
-                return rest;
-            });
+            // setCheckedHistory((prev) => {
+            //     const { [logObj.id]: removed, ...rest } = prev;
+            //     return rest;
+            // });
+            setCheckedHistory(({ [logObj.id] : removed, ...rest}) => rest);
         }
     }
     function toggleCheck(state, logObj, recordIdx) {
@@ -140,6 +145,11 @@ export default function History() {
             const nextArr = state
                 ? [...checkedArr, recordIdx]
                 : checkedArr.filter((idx) => idx !== recordIdx);
+            if (nextArr.length === 0) {
+                // const {[logObj.id]: removed, ...rest} = prev;
+                // return rest;
+                return (({[logObj.id] : removed, ...rest}) => prev);
+            }
             return { ...prev, [logObj.id]: nextArr };
         });
     }
