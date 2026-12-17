@@ -14,21 +14,21 @@ function initSet(order) {
     return { key: makeKey(), order, weight: 0, rep: 0, pre: 0, checked: false };
 }
 
-function initRecord(exercises) {
-    return exercises.map((item, index) => ({
+function initRecord(records, fromHistroy) {
+    return records.map((item, index) => ({
         key: makeKey(),
         exerciseId: item.id,
         name: item.name,
         category: item.category,
         order: index,
         restTime: item.restTime,
-        set: [initSet(0)],
+        set: [fromHistroy ? item.set : initSet(0)],
     }));
 }
 
 // route.params = [선택한 운동 목록, 서버에서 받은 일지]
 function initLog(params) {
-    return { ...params[1], record: initRecord(params[0]) };
+    return { ...params[1], record: initRecord(params[0], params[2]) };
 }
 
 // 서버(PUT /api/saveLog)로 보낼 모양: 화면용 값(key, name, category)은 빼고 입력값은 숫자로

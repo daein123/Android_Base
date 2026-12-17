@@ -32,17 +32,13 @@ export default function AddSelf() {
             '레그 익스텐션': require('../../assets/exercise/레그 익스텐션.jpg'),
             '레그컬': require('../../assets/exercise/레그컬.jpg'),
             '루마니안 데드리프트': require('../../assets/exercise/루마니안 데드리프트.jpg'),
-
             '벤치프레스': require('../../assets/exercise/벤치프레스.jpg'),
             '인클라인 덤벨 프레스': require('../../assets/exercise/인클라인 덤벨 프레스.jpg'),
             '어시스트 딥스': require('../../assets/exercise/어시스트 딥스.jpg'),
-
             '풀업': require('../../assets/exercise/풀업.jpg'),
             '롱풀': require('../../assets/exercise/롱풀.jpg'),
             '컨벤셔널 데드리프트': require('../../assets/exercise/컨벤셔널 데드리프트.jpg'),
-
             '사이드 레터럴 레이즈': require('../../assets/exercise/사이드 레터럴 레이즈.jpg'),
-
             '케이블 푸쉬 다운': require('../../assets/exercise/케이블 푸쉬 다운.jpg'),
         };
         async function loadExercise() {

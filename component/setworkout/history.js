@@ -3,8 +3,10 @@ import Checkbox from 'expo-checkbox';
 
 import AntDesign from '@expo/vector-icons/AntDesign';
 import { useEffect, useState } from 'react';
+import { useNavigation } from '@react-navigation/native';
 
 export default function History() {
+    const navigation = useNavigation();
     const [exercises, setExercises] = useState([]);
     const [histories, setHistories] = useState([]);
     const [openHistory, setOpenHistory] = useState({});
@@ -42,6 +44,8 @@ export default function History() {
         return () => { ignore = true; };
     }, []);
     const dayArr = ["일", "월", "화", "수", "목", "금", "토"];
+    console.log(histories);
+    window.getHistory = getHistory;
     return (
         <View style={styles.container}>
             <Text style={styles.container_title}>이전 운동 기록을 선택해주세요.</Text>
@@ -118,9 +122,9 @@ export default function History() {
                     )
                 })}
             </ScrollView>
-            <View>
+            <Pressable onPress={async () => {navigation.navigate('Record', getHistory(await saveInitLog()))}}>
                 <Text>운동을 선택해주세요</Text>
-            </View>
+            </Pressable>
         </View>
     );
     function toggleHistory(historyId) {
@@ -136,7 +140,7 @@ export default function History() {
             //     const { [logObj.id]: removed, ...rest } = prev;
             //     return rest;
             // });
-            setCheckedHistory(({ [logObj.id] : removed, ...rest}) => rest);
+            setCheckedHistory(({ [logObj.id]: removed, ...rest }) => rest);
         }
     }
     function toggleCheck(state, logObj, recordIdx) {
@@ -148,11 +152,59 @@ export default function History() {
             if (nextArr.length === 0) {
                 // const {[logObj.id]: removed, ...rest} = prev;
                 // return rest;
-                return (({[logObj.id] : removed, ...rest}) => prev);
+                return (({ [logObj.id]: removed, ...rest }) => prev);
             }
             return { ...prev, [logObj.id]: nextArr };
         });
     }
+
+    async function saveInitLog() {
+        // const logId = Math.floor(Math.random() * 100000); // 5자리 무작위 숫자
+        const dateObj = new Date();
+        const getMonth = String(dateObj.getMonth() + 1);
+        let normalMonth = getMonth.length === 1 ? "0" + getMonth : getMonth;
+        const getDate = String(dateObj.getDate());
+        let normalDate = getDate.length === 1 ? "0" + getDate : getDate;
+
+        const log = {
+            id: 0,
+            date: dateObj.getFullYear() + "-" + normalMonth + "-" + normalDate,
+            memo: ""
+        };
+
+        const res = await fetch("http://192.168.0.2:8080/api/log/initSave", {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(log),
+        });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const data = await res.json();
+        return data;
+    }
+    
+    function getHistory(data) {
+        const log = {
+            id: data.id,
+            date: data.logDate,
+            memo: ""
+        };
+        let history = histories.filter((h) => checkedHistory[h.id] );
+        let record = [];
+        history.forEach((h) => {
+            let rObj = h.record.filter((r, idx) => checkedHistory[h.id][idx] !== undefined);
+            rObj.forEach((r, idx) => {
+                r.sortOrder = idx;
+                r.logId = data.id;
+                r.set.forEach((s) => {
+                    s.logId = data.id;
+                });
+            });
+            record.push(rObj);
+        });
+        console.log(record);
+        return [record, log, true];
+    }
+    
 }
 
 const styles = StyleSheet.create({
