@@ -13,6 +13,18 @@ const makeKey = () => Math.random().toString(36).slice(2);
 function initSet(order) {
     return { key: makeKey(), order, weight: 0, rep: 0, pre: 0, checked: false };
 }
+function initSet2(set) {
+    return set.map((s) => {
+        return {
+            key: makeKey(),
+            order: s.sortOrder,
+            weight: s.weight,
+            rep: s.rep,
+            pre: s.pre,
+            checked: s.checked
+        }
+    });
+}
 
 function initRecord(records, fromHistroy) {
     return records.map((item, index) => ({
@@ -22,7 +34,7 @@ function initRecord(records, fromHistroy) {
         category: item.category,
         order: index,
         restTime: item.restTime,
-        set: [fromHistroy ? item.set : initSet(0)],
+        set: fromHistroy ? initSet2(item.set) : initSet(0),
     }));
 }
 

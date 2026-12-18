@@ -44,8 +44,6 @@ export default function History() {
         return () => { ignore = true; };
     }, []);
     const dayArr = ["일", "월", "화", "수", "목", "금", "토"];
-    console.log(histories);
-    window.getHistory = getHistory;
     return (
         <View style={styles.container}>
             <Text style={styles.container_title}>이전 운동 기록을 선택해주세요.</Text>
@@ -189,20 +187,17 @@ export default function History() {
             memo: ""
         };
         let history = histories.filter((h) => checkedHistory[h.id] );
-        let record = [];
-        history.forEach((h) => {
+        let result = history.map((h) => {
             let rObj = h.record.filter((r, idx) => checkedHistory[h.id][idx] !== undefined);
-            rObj.forEach((r, idx) => {
-                r.sortOrder = idx;
-                r.logId = data.id;
-                r.set.forEach((s) => {
-                    s.logId = data.id;
-                });
+            const record = rObj.map((r, idx) => {
+                let ex = exercises.find((e) => e.id === r.exerciseId);
+                return {...ex, set: r.set};
             });
-            record.push(rObj);
+            return record;
         });
-        console.log(record);
-        return [record, log, true];
+        result.push(log);
+        result.push(true);
+        return result;
     }
     
 }
