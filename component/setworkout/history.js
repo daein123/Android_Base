@@ -187,17 +187,15 @@ export default function History() {
             memo: ""
         };
         let history = histories.filter((h) => checkedHistory[h.id] );
-        let result = history.map((h) => {
-            let rObj = h.record.filter((r, idx) => checkedHistory[h.id][idx] !== undefined);
+        let result = history.flatMap((h) => {
+            let rObj = h.record.filter((r, idx) => checkedHistory[h.id].indexOf(idx) !== -1);
             const record = rObj.map((r, idx) => {
                 let ex = exercises.find((e) => e.id === r.exerciseId);
                 return {...ex, set: r.set};
             });
             return record;
         });
-        result.push(log);
-        result.push(true);
-        return result;
+        return [result, log, true];
     }
     
 }

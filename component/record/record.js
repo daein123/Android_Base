@@ -34,7 +34,7 @@ function initRecord(records, fromHistroy) {
         category: item.category,
         order: index,
         restTime: item.restTime,
-        set: fromHistroy ? initSet2(item.set) : initSet(0),
+        set: fromHistroy ? initSet2(item.set) : [initSet(0)],
     }));
 }
 
