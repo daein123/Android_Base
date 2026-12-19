@@ -14,17 +14,12 @@ import exerciseImages from './imageroute';
 
 export default function AddSelf() {
     const navigation = useNavigation(); // 화면 전환
-
     const [checked, setChecked] = useState(false);
     // 0: 북마크, 1: 전체, 2: 하체, 3: 가슴, 4: 등....
     const [showExerciseType, setShowExerciseType] = useState(1);
-
     const tabs = ['북마크', '전체', '하체', '가슴', '등', '어깨', '복근', '유산소']; // 인덱스 = showExerciseType
-
     const [exList, setExList] = useState([]);
-
-    const [workout, setWorkout] = useState([]); // record로 보낼 운동들 (일단은 name으로 보내기)
-    const [workoutCategory, setWorkoutCategory] = useState([]);
+    const [isHaveCheck, setIsHaveCheck] = useState(false);
 
     useEffect(() => {
         async function loadExercise() {
@@ -36,25 +31,34 @@ export default function AddSelf() {
             }));
         }
         loadExercise();
-    }, [])
+    }, []);
 
-    // exList에 check 값을 반영하는 함수
-    function updateChecked(exName) {
-        const list = exList.map((item) => {
-            if (exName === item.name) {
-                updateWorkout(exName, !item.checked);
-                return { ...item, checked: !item.checked };
+    function updateExList(exerciseName, prop) {
+        const retExList = exList.map((e) => {
+            if (e.name === exerciseName) {
+                if (prop === 'check') {
+                    return { ...e, checked: !e.checked };
+                } else {
+                    const params = new URLSearchParams({ id: e.id, value: !e.bookmark });
+                    fetch(`http://192.168.0.2:8080/api/exercise/updateBookMark?${params}`, {
+                        method: 'post',
+                        headers: { 'Content-Type': 'application/json' },
+                    });
+                    return { ...e, bookmark: !e.bookmark };
+                }
             }
-            return item;
+            return e;
         });
-        setExList(list);
+        setExList(retExList);
+        if (prop === 'check') updateIsHaveCheck(retExList);
     }
 
-    // record.js로 보낼 운동들에 대하여 workout 변수에 설정하는 함수
-    function updateWorkout(exName, checked) {
-        const arr = workout.filter((item) => item !== exName);
-        if (checked === false) setWorkout(arr);
-        else setWorkout([...arr, exName]);
+    function updateIsHaveCheck(retExList) {
+        let isChecked = false;
+        for (var i = 0; i < retExList.length; i++) {
+            if (retExList[i].checked === true) { isChecked = true; break; }
+        }
+        setIsHaveCheck(isChecked);
     }
 
     // Record.js에서 활용할 수 있도록 log, Record 객체 만들어 보내기
@@ -91,16 +95,9 @@ export default function AddSelf() {
         return data;
     }
 
-    function updateBookMark(name) {
-        const list = exList.map((e) => (
-            e.name === name ? { ...e, bookmark: !e.bookmark } : e
-        ));
-        setExList(list);
-    }
-
     const visibleList = exList.filter((e) => {
-        if(showExerciseType === 0) return e.bookmark;
-        if(showExerciseType === 1) return true;
+        if (showExerciseType === 0) return e.bookmark;
+        if (showExerciseType === 1) return true;
         return e.category === tabs[showExerciseType];
     });
     return (
@@ -120,8 +117,8 @@ export default function AddSelf() {
             >
                 {tabs.map((t, index) => (
                     t === '북마크'
-                        ? <Pressable style={[styles.tabContainer_item, {backgroundColor : (showExerciseType === index ? "#2A333C" : "#ffffff")}]}><FontAwesome name="bookmark" size={19} color="#329EFF" onPress={() => setShowExerciseType(index)}/></Pressable>
-                        : <Pressable style={[styles.tabContainer_item, {backgroundColor : (showExerciseType === index ? "#2A333C" : "#ffffff")}]}  onPress={() => setShowExerciseType(index)}><Text style={{color : (showExerciseType === index ? "#ffffff" : "#2A333C")}}>{t}</Text></Pressable>
+                        ? <Pressable style={[styles.tabContainer_item, { backgroundColor: (showExerciseType === index ? "#2A333C" : "#ffffff") }]}><FontAwesome name="bookmark" size={19} color="#329EFF" onPress={() => setShowExerciseType(index)} /></Pressable>
+                        : <Pressable style={[styles.tabContainer_item, { backgroundColor: (showExerciseType === index ? "#2A333C" : "#ffffff") }]} onPress={() => setShowExerciseType(index)}><Text style={{ color: (showExerciseType === index ? "#ffffff" : "#2A333C") }}>{t}</Text></Pressable>
                 ))}
             </ScrollView>
             <View style={styles.sortContainer}>
@@ -132,7 +129,7 @@ export default function AddSelf() {
                 {visibleList.map((item) => (
                     <View key={item.name} style={styles.exerciseItem}>
                         <View style={styles.exerciseItem_left}>
-                            <Pressable onPress={() => updateChecked(item.name)}>
+                            <Pressable onPress={() => updateExList(item.name, 'check')}>
                                 <Ionicons name={item.checked ? 'checkbox' : 'square-outline'} size={20} color={item.checked ? '#329EFF' : '#ccc'} />
                             </Pressable>
                             <Image source={item.image} contentFit="cover" style={{ width: 60, height: 60 }} />
@@ -140,7 +137,7 @@ export default function AddSelf() {
                         </View>
                         <View style={styles.exerciseItem_right}>
                             <Text style={{ marginHorizontal: 5, fontSize: 16 }}>0</Text>
-                            <FontAwesome name="bookmark" size={22} color={item.bookmark ? '#329EFF' : '#ccc'} onPress={() => updateBookMark(item.name)} style={{ marginHorizontal: 5 }} />
+                            <FontAwesome name="bookmark" size={22} color={item.bookmark ? '#329EFF' : '#ccc'} onPress={() => updateExList(item.name, 'bookmark')} style={{ marginHorizontal: 5 }} />
                             <AntDesign name="info-circle" size={24} color="#516273" style={{ marginHorizontal: 5 }} />
                         </View>
                     </View>
@@ -150,9 +147,9 @@ export default function AddSelf() {
                 <View style={styles.bottomContainer_left}>
                     <AntDesign name="plus" size={20} color="#556678" />
                 </View>
-                <Pressable style={[styles.bottomContainer_right, { backgroundColor: (workout.length > 0 ? '#329EFF' : '#E7EBEE') }]}
-                    onPress={async () => { if (workout.length > 0) navigation.navigate('Record', getWorkout(await saveInitLog())); }}>
-                    <Text style={[styles.bottomContainer_right_text, { color: (workout.length > 0 ? '#ffffff' : '#C2CAD4') }]}>
+                <Pressable style={[styles.bottomContainer_right, { backgroundColor: (isHaveCheck ? '#329EFF' : '#E7EBEE') }]}
+                    onPress={async () => { if (isHaveCheck) navigation.navigate('Record', getWorkout(await saveInitLog())); }}>
+                    <Text style={[styles.bottomContainer_right_text, { color: (isHaveCheck ? '#ffffff' : '#C2CAD4') }]}>
                         운동을 선택해 주세요
                     </Text>
                 </Pressable>
