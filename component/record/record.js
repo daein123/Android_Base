@@ -1,9 +1,10 @@
-import { Pressable, StyleSheet, Text, View, ScrollView, TextInput, Alert } from 'react-native';
+import { Pressable, StyleSheet, Text, View, ScrollView, TextInput, Alert, Modal } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useNavigation, useRoute } from '@react-navigation/native';
 
 import Ionicons from '@expo/vector-icons/Ionicons';
 import AntDesign from '@expo/vector-icons/AntDesign';
+import Feather from '@expo/vector-icons/Feather';
 import { useState } from 'react';
 import DottedBorderContainer from './dotted';
 import Checkbox from 'expo-checkbox';
@@ -65,10 +66,10 @@ async function toPayload(log) {
     };
 
     const res = await fetch('http://192.168.0.2:8080/api/saveLog', {
-            method: 'PUT',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify(data),
-        }
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(data),
+    }
     );
     if (!res.ok) throw new Error("저장이 올바르게 수행되지 않았습니다.");
     return data;
@@ -93,6 +94,15 @@ export default function Record() {
         currentTotal += volumes[r.key];
         if (r.set.some((s) => !s.checked)) isAllCheck = false;
     });
+
+
+    // 운동 불러오기 창 {
+    const [showExerciseHistory, setShowExerciseHistory] = useState(false);
+    window.updateShowExerciseHistory = updateShowExerciseHistory;
+    function updateShowExerciseHistory() {
+        setShowExerciseHistory(!showExerciseHistory);
+    }
+    // }
 
     // recordKey에 해당하는 기록의 세트 배열만 바꿔치기
     function updateSets(recordKey, makeNewSets) {
@@ -140,9 +150,9 @@ export default function Record() {
 
     async function handleComplete() {
         try {
-            await toPayload(log); 
+            await toPayload(log);
             navigation.navigate("Main");
-        } catch(e) {
+        } catch (e) {
             Alert.alert(e);
         }
     }
@@ -283,6 +293,21 @@ export default function Record() {
                     </Pressable>
                 </View>
             </SafeAreaView>
+            <Modal visible={showExerciseHistory} transparent={true} animationType='slide' statusBarTranslucent={true}
+                onRequestClose={() => setShowExerciseHistory(false)}>
+                <View style={styles.modalBackDrop}>
+                    <View style={styles.modalContainer}>
+                        <View style={styles.sheetHandle} />
+                        <View style={styles.modalContainer_title}>
+                            <View style={styles.modalContainer_title_side} />
+                            <Text style={styles.modalContainer_title_text}>덤벨 레터럴 레이즈 기록</Text>
+                            <View style={styles.modalContainer_title_side}>
+                                <Feather name="x" size={25} color="black" />
+                            </View>
+                        </View>
+                    </View>
+                </View>
+            </Modal>
         </View>
     );
 }
@@ -535,4 +560,39 @@ const styles = StyleSheet.create({
         borderRadius: 3,
         alignItems: 'center'
     },
+
+    // 모달
+    modalBackDrop: {
+        flex: 1,
+        backgroundColor: 'rgba(0, 0, 0, 0.4)',
+    },
+    modalContainer: {
+        marginTop: 50,
+        backgroundColor: '#ffffff',
+        flex: 1,
+        borderTopRightRadius: 20,
+        borderTopLeftRadius: 20,
+        paddingHorizontal: 20,
+        alignItems: 'center'
+    },
+    sheetHandle: {
+        backgroundColor: '#F6F7F9',
+        width: 40,
+        height: 3,
+        marginTop: 5,
+        borderRadius: 3,
+    },
+    modalContainer_title: {
+        flexDirection: 'row',
+        marginVertical: 30,
+        
+    },
+    modalContainer_title_text: {
+        fontSize: 16,
+        fontWeight: 600,
+        marginHorizontal: 50
+    },
+    modalContainer_title_side: {
+        width: 10
+    }
 });
