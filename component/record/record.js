@@ -1,4 +1,4 @@
-import { Pressable, StyleSheet, Text, View, ScrollView, TextInput } from 'react-native';
+import { Pressable, StyleSheet, Text, View, ScrollView, TextInput, Alert } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useNavigation, useRoute } from '@react-navigation/native';
 
@@ -21,7 +21,7 @@ function initSet2(set) {
             weight: s.weight,
             rep: s.rep,
             pre: s.pre,
-            checked: s.checked
+            checked: false
         }
     });
 }
@@ -70,6 +70,7 @@ async function toPayload(log) {
             body: JSON.stringify(data),
         }
     );
+    if (!res.ok) throw new Error("저장이 올바르게 수행되지 않았습니다.");
     return data;
 }
 
@@ -135,6 +136,15 @@ export default function Record() {
 
     function setLogMemo(text) {
         setLog((prev) => ({ ...prev, memo: text }));
+    }
+
+    async function handleComplete() {
+        try {
+            await toPayload(log); 
+            navigation.navigate("Main");
+        } catch(e) {
+            Alert.alert(e);
+        }
     }
 
     return (
@@ -268,7 +278,7 @@ export default function Record() {
                         </View>
                     </View>
                     {/* TODO: toPayload(log)를 PUT /api/saveLog로 전송 */}
-                    <Pressable style={styles.bottomContainer_right} onPress={() => {JSON.stringify(toPayload(log)); navigation.navigate("Main")}}>
+                    <Pressable style={styles.bottomContainer_right} onPress={handleComplete}>
                         <Text style={{ fontSize: 19, fontWeight: '600', color: '#ffffff' }}>운동 완료</Text>
                     </Pressable>
                 </View>

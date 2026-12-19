@@ -79,9 +79,11 @@ export default function History() {
                             <View style={styles.subContainer}>
                                 <View style={styles.horizonLine}></View>
                                 <View style={styles.subContent}>
-                                    <Pressable style={styles.subHtyLeft} onPress={(e) => { toggleCheckAll(e.target.checked, item); }}>
-                                        <Checkbox color='#c6c6c6c4' style={{ width: 20, height: 20 }} value={checkedHistory[item.id]?.length === item.record.length ? true : false} />
-                                    </Pressable>
+                                    <View style={styles.subHtyLeft}>
+                                        <Checkbox color='#c6c6c6c4' style={{ width: 20, height: 20 }} 
+                                        onValueChange={(value) => {toggleCheckAll(value, item)}}
+                                        value={checkedHistory[item.id]?.length === item.record.length ? true : false} />
+                                    </View>
                                     <View style={styles.subHtyRight}>
                                         <Text>전체 체크</Text>
                                     </View>
@@ -95,9 +97,11 @@ export default function History() {
                                         // console.log(recordItem);
                                         return (
                                             <View key={recordIdx} style={styles.subContent}>
-                                                <Pressable style={styles.subHtyLeft} onPress={(e) => toggleCheck(e.target.checked, item, recordIdx)}>
-                                                    <Checkbox color='#c6c6c6c4' style={{ width: 20, height: 20 }} value={checkedHistory[item.id] && checkedHistory[item.id].indexOf(recordIdx) != -1 ? true : false} />
-                                                </Pressable>
+                                                <View style={styles.subHtyLeft}>
+                                                    <Checkbox color='#c6c6c6c4' style={{ width: 20, height: 20 }}
+                                                    onValueChange={(value) => {toggleCheck(value, item, recordIdx)}}
+                                                    value={checkedHistory[item.id] && checkedHistory[item.id].indexOf(recordIdx) != -1 ? true : false} />
+                                                </View>
                                                 <View style={styles.subHtyRight}>
                                                     <View style={styles.subHtyRight_title}>
                                                         <Text>{exerciseObj.category}</Text>
@@ -120,8 +124,9 @@ export default function History() {
                     )
                 })}
             </ScrollView>
-            <Pressable onPress={async () => {navigation.navigate('Record', getHistory(await saveInitLog()))}}>
-                <Text>운동을 선택해주세요</Text>
+            <Pressable style={[styles.selectionButton, {backgroundColor: Object.keys(checkedHistory).length === 0 ? '#E7EBEE' : '#329EFF' }]}
+                onPress={async () => {if (Object.keys(checkedHistory).length != 0) navigation.navigate('Record', getHistory(await saveInitLog()))}}>
+                <Text style={[styles.selectionButton_text, {color: Object.keys(checkedHistory).length === 0 ? '#C3CAD2' : '#ffffff' }]}>운동을 선택해주세요</Text>
             </Pressable>
         </View>
     );
@@ -134,11 +139,10 @@ export default function History() {
         if (state === true) {
             setCheckedHistory({ ...checkedHistory, [logObj.id]: recordIdxArr });
         } else {
-            // setCheckedHistory((prev) => {
-            //     const { [logObj.id]: removed, ...rest } = prev;
-            //     return rest;
-            // });
-            setCheckedHistory(({ [logObj.id]: removed, ...rest }) => rest);
+            setCheckedHistory((prev) => {
+                const { [logObj.id]: removed, ...rest } = prev;
+                return rest;
+            });
         }
     }
     function toggleCheck(state, logObj, recordIdx) {
@@ -148,9 +152,8 @@ export default function History() {
                 ? [...checkedArr, recordIdx]
                 : checkedArr.filter((idx) => idx !== recordIdx);
             if (nextArr.length === 0) {
-                // const {[logObj.id]: removed, ...rest} = prev;
-                // return rest;
-                return (({ [logObj.id]: removed, ...rest }) => prev);
+                const {[logObj.id]: removed, ...rest} = prev;
+                return rest;
             }
             return { ...prev, [logObj.id]: nextArr };
         });
@@ -261,5 +264,19 @@ const styles = StyleSheet.create({
     },
     subHtyRight_content_text: {
         color: '#969EA9'
+    },
+    selectionButton: {
+        marginVertical: 10,
+        marginHorizontal: 20,
+        height: 50,
+        backgroundColor: '#E7EBEE',
+        borderRadius: 5,
+        alignItems: 'center',
+        justifyContent: 'center'
+    },
+    selectionButton_text: {
+        fontSize: 16,
+        fontWeight: 600,
+        color: '#C3CAD2'
     }
 });
