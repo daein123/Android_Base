@@ -5,6 +5,7 @@ import { useNavigation, useRoute } from '@react-navigation/native';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import AntDesign from '@expo/vector-icons/AntDesign';
 import Feather from '@expo/vector-icons/Feather';
+import SimpleLineIcons from '@expo/vector-icons/SimpleLineIcons';
 import { useState } from 'react';
 import DottedBorderContainer from './dotted';
 import Checkbox from 'expo-checkbox';
@@ -299,10 +300,35 @@ export default function Record() {
                     <View style={styles.modalContainer}>
                         <View style={styles.sheetHandle} />
                         <View style={styles.modalContainer_title}>
-                            <View style={styles.modalContainer_title_side} />
-                            <Text style={styles.modalContainer_title_text}>덤벨 레터럴 레이즈 기록</Text>
-                            <View style={styles.modalContainer_title_side}>
+                            <View style={styles.title_side} />
+                            <Text style={styles.title_text}>OOO 기록</Text>
+                            <View style={styles.title_side}>
                                 <Feather name="x" size={25} color="black" />
+                            </View>
+                        </View>
+                        <View style={styles.modalContainer_date}>
+                            <View style={styles.date_leftArrow}>
+                                <SimpleLineIcons name="arrow-left" size={16} color="black" />
+                            </View>
+                            <Text style={styles.date_date}>{2026}년 {12}월 {17}일 ({2}일 전)</Text>
+                            <View style={styles.date_rightArrow}>
+                                <SimpleLineIcons name="arrow-right" size={16} color="black" />
+                            </View>
+                        </View>
+                        <View style={styles.modalContainer_totalVolumn}>
+                            <Text style={styles.totalVolumn_text}>종목 볼륨</Text>
+                            <Text style={styles.totalVolumn_value}>{1000}kg</Text>
+                        </View>
+                        <View style={styles.modalContainer_set}>
+                            <View style={styles.set_container}>
+                                <Text style={styles.set_number}>{1}</Text>
+                                <Text style={styles.set_weight}>{100}kg</Text>
+                                <Text style={styles.set_rep}>{100}회</Text>
+                            </View>
+                            <View style={styles.set_container}>
+                                <Text style={styles.set_number}>{2}</Text>
+                                <Text style={styles.set_weight}>{200}kg</Text>
+                                <Text style={styles.set_rep}>{200}회</Text>
                             </View>
                         </View>
                     </View>
@@ -585,14 +611,86 @@ const styles = StyleSheet.create({
     modalContainer_title: {
         flexDirection: 'row',
         marginVertical: 30,
-        
+        alignItems: 'center',
+        alignSelf: 'stretch'
     },
-    modalContainer_title_text: {
+    title_text: {
         fontSize: 16,
         fontWeight: 600,
-        marginHorizontal: 50
+        marginHorizontal: 50,
+        flex: 1,
+        textAlign: 'center'
     },
-    modalContainer_title_side: {
-        width: 10
+    title_side: {
+        width: 40,
+        alignItems: 'flex-end'
+    },
+    modalContainer_date: {
+        flexDirection: 'row',
+        marginVertical: 10,
+        alignItems: 'center',
+        alignSelf: 'stretch'
+    },
+    date_date: {
+        fontSize: 15,
+        marginHorizontal: 50,
+        flex: 1,
+        textAlign: 'center'
+    },
+    date_leftArrow: {
+        width: 20,
+        alignItems: 'flex-end',
+    },
+    date_rightArrow: {
+        width: 20,
+        alignItems: 'flex-start',
+    },
+    modalContainer_totalVolumn: {
+        width: '100%',
+        height: 50,
+        borderRadius: 5,
+        backgroundColor: '#F6F7F9',
+        flexDirection: 'row',
+        justifyContent: 'space-between',
+        alignItems: 'center',
+        paddingHorizontal: 10,
+    },
+    totalVolumn_text: {
+        fontSize: 14.5
+    },
+    totalVolumn_value: {
+        fontSize: 15.5,
+        fontWeight: 600,
+    },
+    modalContainer_set: {
+        width: '100%',
+        borderRadius: 5,
+        backgroundColor: '#F6F7F9',
+        paddingVertical: 15,
+        marginTop: 10,
+    },
+    set_container: {
+        marginVertical: 5,
+        flexDirection: 'row',
+        justifyContent: 'space-between',
+        alignItems: 'center',
+    },
+    set_number: {
+        color: '#8395A7',
+        fontWeight: 500,
+        flex: 4,
+        marginLeft: 15,
+    },
+    set_weight: {
+        flex: 2,
+        alignItems: 'flex-end',
+        marginRight: 30,
+        fontWeight: 500
+    },
+    set_rep: {
+        flex: 1,
+        alignItems: 'flex-end',
+        fontWeight: 500,
+        marginRight: 15,
     }
 });
