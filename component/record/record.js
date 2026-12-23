@@ -99,9 +99,11 @@ export default function Record() {
 
     // 운동 불러오기 창 {
     const [showExerciseHistory, setShowExerciseHistory] = useState(false);
-    window.updateShowExerciseHistory = updateShowExerciseHistory;
-    function updateShowExerciseHistory() {
+    const [showExercise, setShowExercise] = useState();
+    function updateShowExerciseHistory(exerciseId) {
+        console.log(exerciseId);
         setShowExerciseHistory(!showExerciseHistory);
+        setShowExercise(exerciseId);
     }
     // }
 
@@ -206,9 +208,9 @@ export default function Record() {
                                 <Text style={{ color: '#A9B4BF' }}>드롭다운으로 함</Text>
                             </View>
                             <View style={styles.optionContainer}>
-                                <View style={styles.optionButton}>
+                                <Pressable style={styles.optionButton} onPress={() => updateShowExerciseHistory(item.exerciseId)}>
                                     <Text style={styles.optionButton_text}>↺불러오기</Text>
-                                </View>
+                                </Pressable>
                                 <View style={styles.optionButton}>
                                     <Text style={styles.optionButton_text}>⚡어시스턴트</Text>
                                 </View>
@@ -683,13 +685,13 @@ const styles = StyleSheet.create({
     },
     set_weight: {
         flex: 2,
-        alignItems: 'flex-end',
+        textAlign: 'right',
         marginRight: 30,
         fontWeight: 500
     },
     set_rep: {
         flex: 1,
-        alignItems: 'flex-end',
+        textAlign: 'right',
         fontWeight: 500,
         marginRight: 15,
     }
