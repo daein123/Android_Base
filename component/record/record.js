@@ -98,13 +98,39 @@ export default function Record() {
 
 
     // 운동 불러오기 창 {
-    const [showExerciseHistory, setShowExerciseHistory] = useState(false);
-    const [showExercise, setShowExercise] = useState();
-    function updateShowExerciseHistory(exerciseId) {
-        console.log(exerciseId);
-        setShowExerciseHistory(!showExerciseHistory);
-        setShowExercise(exerciseId);
+    const [showExerciseHistory, setShowExerciseHistory] = useState(false); // 모달 표시 여부
+    const [showExerciseData, setShowExerciseData] = useState({}); // 불러오기 데이터들 {exerciseName : data}
+    const [toShowInfo, setToShowInfo] = useState({}); // logid, exerciseid, exerciseName
+    async function updateShowExerciseHistory(exerciseId, exerciseName) {
+        setShowExerciseHistory(true);
+        let logs = showExerciseData[exerciseName];
+        setToShowInfo({ logId: logs?.[0]?.id, exerciseId, exerciseName });   // 제목부터 바꿈
+
+        if (!logs) {
+            logs = await getShowExerciseData(exerciseId);
+            setShowExerciseData((prev) => ({ ...prev, [exerciseName]: logs }));
+            setToShowInfo({ logId: logs[0]?.id, exerciseId, exerciseName });
+        }
     }
+    async function getShowExerciseData(exerciseId) {
+        const params = new URLSearchParams({ userId: 1, exerciseId: exerciseId });  // 일단 1로 고정
+        const res = await fetch(`http://192.168.0.2:8080/api/getHistoryByExerciseId?${params}`, {
+            method: 'GET'
+        });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const data = await res.json();
+        console.log(data);
+
+        return data;
+    }
+    const exLogs = showExerciseData[toShowInfo.exerciseName] ?? [];
+    const exLog = exLogs.find((l) => l.id === toShowInfo.logId);
+    const exSets = exLog ? exLog.record.flatMap((r) => r.set) : [];
+    const exVolume = exSets.reduce((t, s) => t + s.weight * s.rep, 0);
+    const showDate = exLog ? exLog.date : "";
+    const [y, m, d] = showDate.split("-").map(Number) ?? [];
+    const daysAgo = Math.round((new Date().setHours(0, 0, 0, 0) - new Date(y, m - 1, d)) / 86400000);
+
     // }
 
     // recordKey에 해당하는 기록의 세트 배열만 바꿔치기
@@ -208,7 +234,7 @@ export default function Record() {
                                 <Text style={{ color: '#A9B4BF' }}>드롭다운으로 함</Text>
                             </View>
                             <View style={styles.optionContainer}>
-                                <Pressable style={styles.optionButton} onPress={() => updateShowExerciseHistory(item.exerciseId)}>
+                                <Pressable style={styles.optionButton} onPress={() => updateShowExerciseHistory(item.exerciseId, item.name)}>
                                     <Text style={styles.optionButton_text}>↺불러오기</Text>
                                 </Pressable>
                                 <View style={styles.optionButton}>
@@ -303,7 +329,7 @@ export default function Record() {
                         <View style={styles.sheetHandle} />
                         <View style={styles.modalContainer_title}>
                             <View style={styles.title_side} />
-                            <Text style={styles.title_text}>OOO 기록</Text>
+                            <Text style={styles.title_text}>{toShowInfo.exerciseName} 기록</Text>
                             <View style={styles.title_side}>
                                 <Feather name="x" size={25} color="black" />
                             </View>
@@ -312,26 +338,25 @@ export default function Record() {
                             <View style={styles.date_leftArrow}>
                                 <SimpleLineIcons name="arrow-left" size={16} color="black" />
                             </View>
-                            <Text style={styles.date_date}>{2026}년 {12}월 {17}일 ({2}일 전)</Text>
+                            <Text style={styles.date_date}>{y}년 {m}월 {d}일 ({daysAgo}일 전)</Text>
                             <View style={styles.date_rightArrow}>
                                 <SimpleLineIcons name="arrow-right" size={16} color="black" />
                             </View>
                         </View>
                         <View style={styles.modalContainer_totalVolumn}>
                             <Text style={styles.totalVolumn_text}>종목 볼륨</Text>
-                            <Text style={styles.totalVolumn_value}>{1000}kg</Text>
+                            <Text style={styles.totalVolumn_value}>{exVolume}kg</Text>
                         </View>
                         <View style={styles.modalContainer_set}>
-                            <View style={styles.set_container}>
-                                <Text style={styles.set_number}>{1}</Text>
-                                <Text style={styles.set_weight}>{100}kg</Text>
-                                <Text style={styles.set_rep}>{100}회</Text>
-                            </View>
-                            <View style={styles.set_container}>
-                                <Text style={styles.set_number}>{2}</Text>
-                                <Text style={styles.set_weight}>{200}kg</Text>
-                                <Text style={styles.set_rep}>{200}회</Text>
-                            </View>
+                            {
+                                exSets.map((set) => (
+                                    <View style={styles.set_container}>
+                                        <Text style={styles.set_number}>{set.sortOrder + 1}</Text>
+                                        <Text style={styles.set_weight}>{set.weight}kg</Text>
+                                        <Text style={styles.set_rep}>{set.rep}회</Text>
+                                    </View>
+                                ))
+                            }
                         </View>
                     </View>
                 </View>
